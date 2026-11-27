@@ -19,6 +19,9 @@ export const PARTITION_SYSTEMS_MOCK: PartitionSystem[] = [
     partitionLikesCount: 3,
     partitionIsLiked: 0,
     partitionIsMine: 0,
+    partitionModelUrl: null,
+    partitionYawDeg: 20,
+    partitionPitchDeg: -8,
     partitionAttributes: [
       { partitionAttributeId: 1, partitionAttributeName: "Поверхностная масса", partitionAttributeUnit: "кг/м²", partitionAttributeValue: "42" },
       { partitionAttributeId: 2, partitionAttributeName: "Предел огнестойкости", partitionAttributeUnit: null, partitionAttributeValue: "EI 60" },
@@ -39,6 +42,9 @@ export const PARTITION_SYSTEMS_MOCK: PartitionSystem[] = [
     partitionLikesCount: 2,
     partitionIsLiked: 0,
     partitionIsMine: 0,
+    partitionModelUrl: null,
+    partitionYawDeg: 20,
+    partitionPitchDeg: -8,
     partitionAttributes: [
       { partitionAttributeId: 1, partitionAttributeName: "Поверхностная масса", partitionAttributeUnit: "кг/м²", partitionAttributeValue: "55" },
       { partitionAttributeId: 3, partitionAttributeName: "Материал обшивки", partitionAttributeUnit: null, partitionAttributeValue: "Звукоизоляционные панели + ГКЛ" },
@@ -58,6 +64,9 @@ export const PARTITION_SYSTEMS_MOCK: PartitionSystem[] = [
     partitionLikesCount: 0,
     partitionIsLiked: 0,
     partitionIsMine: 0,
+    partitionModelUrl: null,
+    partitionYawDeg: 20,
+    partitionPitchDeg: -8,
     partitionAttributes: [],
   },
   {
@@ -72,6 +81,9 @@ export const PARTITION_SYSTEMS_MOCK: PartitionSystem[] = [
     partitionLikesCount: 3,
     partitionIsLiked: 0,
     partitionIsMine: 0,
+    partitionModelUrl: null,
+    partitionYawDeg: 20,
+    partitionPitchDeg: -8,
     partitionAttributes: [
       { partitionAttributeId: 1, partitionAttributeName: "Поверхностная масса", partitionAttributeUnit: "кг/м²", partitionAttributeValue: "68" },
       { partitionAttributeId: 2, partitionAttributeName: "Предел огнестойкости", partitionAttributeUnit: null, partitionAttributeValue: "EI 90" },

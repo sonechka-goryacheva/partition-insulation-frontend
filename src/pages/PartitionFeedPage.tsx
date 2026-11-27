@@ -2,8 +2,9 @@ import "./PartitionFeedPage.css";
 import { useEffect, useState } from "react";
 import type { FC } from "react";
 import { useDispatch, useStore } from "react-redux";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { PartitionAttributesList } from "../components/PartitionAttributesList";
+import { PartitionModelView } from "../components/PartitionModelView";
 import { ROUTES } from "../Routes";
 import type { AppDispatch, RootState } from "../store";
 import {
@@ -14,14 +15,14 @@ import {
   usePartitionLoading,
 } from "../slices/partitionSystemsSlice";
 import { usePartitionIsAuthenticated } from "../slices/partitionUserSlice";
-import { PARTITION_DEFAULT_PHOTO, PARTITION_DEFAULT_VIDEO } from "../modules/partitionDefaults";
 
-// Страница «Лента конструкций» (подробнее о конструкции): видео или фото на весь экран,
+// Страница «Лента конструкций»: 3D-модель на весь экран,
 // колонка ромбов (лайки, Rw, толщина, «Далее»), плашка с описанием и характеристиками.
 // Конструкция загружается из веб-сервиса через thunk getPartitionFeedItem
 export const PartitionFeedPage: FC = () => {
   const [openDescriptionId, setOpenDescriptionId] = useState<number | null>(null);
   const { partitionSystemId } = useParams();
+  const [searchParams] = useSearchParams();
   const dispatch = useDispatch<AppDispatch>();
   const store = useStore<RootState>();
   const navigate = useNavigate();
@@ -32,21 +33,32 @@ export const PartitionFeedPage: FC = () => {
 
   // id из адреса; без id (/partition-feed) — первая конструкция ленты
   const id = partitionSystemId === undefined ? undefined : Number(partitionSystemId);
+  // ?next=true один раз запускает отложенный поворот модели. Дальше адрес без этого параметра.
+  const openWithNext = searchParams.get("next") === "true";
 
   // При открытии страницы или смене id в адресе — запрос конструкции
-  // (если она уже в Redux после «Далее», повторно не запрашиваем)
   useEffect(() => {
     const current = store.getState().partitionData.partitionFeedItem;
-    if (id !== undefined && current?.partitionSystemId === id) return;
-    dispatch(getPartitionFeedItem({ partitionSystemId: id })).then(() => {
-      if (id !== undefined) return;
-      // открыли /partition-feed — подставляем в адрес id первой конструкции
-      const firstItem = store.getState().partitionData.partitionFeedItem;
-      if (firstItem) {
-        navigate(`${ROUTES.PARTITION_FEED}/${firstItem.partitionSystemId}`, { replace: true });
+    if (id !== undefined && current?.partitionSystemId === id && !openWithNext) return;
+    dispatch(getPartitionFeedItem({ partitionSystemId: id, next: openWithNext || undefined })).then(() => {
+      const loaded = store.getState().partitionData.partitionFeedItem;
+      if (!loaded) return;
+      if (id === undefined || openWithNext) {
+        navigate(`${ROUTES.PARTITION_FEED}/${loaded.partitionSystemId}`, { replace: true });
       }
     });
-  }, [dispatch, store, navigate, id]);
+  }, [dispatch, store, navigate, id, openWithNext]);
+
+  // Короткий опрос той же конструкции: через 2 секунды углы подтягиваются без ?next=true,
+  // чтобы поворот не запускался заново
+  useEffect(() => {
+    if (pageData === null) return;
+    const partitionSystemIdToPoll = pageData.partitionSystemId;
+    const timer = setTimeout(() => {
+      dispatch(getPartitionFeedItem({ partitionSystemId: partitionSystemIdToPoll }));
+    }, 2000);
+    return () => clearTimeout(timer);
+  });
 
   // Описание развёрнуто только у той конструкции, где нажали «Ещё»
   const isDescriptionOpen = pageData !== null && openDescriptionId === pageData.partitionSystemId;
@@ -93,35 +105,12 @@ export const PartitionFeedPage: FC = () => {
       <header className="partitionHeader partitionHeaderBlank" />
 
       <section className="partitionFeed">
-        {/* Есть своё видео — показываем его; нет видео, но есть фото — фото;
-            нет ни того, ни другого — видео по умолчанию с фото по умолчанию в качестве обложки */}
-        {pageData.partitionVideoUrl || !pageData.partitionPhotoUrl ? (
-          <video
-            className="partitionFeedVideo"
-            src={pageData.partitionVideoUrl || PARTITION_DEFAULT_VIDEO}
-            poster={pageData.partitionPhotoUrl || PARTITION_DEFAULT_PHOTO}
-            autoPlay
-            loop
-            muted
-            playsInline
-            onError={(event) => {
-              if (!event.currentTarget.src.endsWith(PARTITION_DEFAULT_VIDEO)) {
-                event.currentTarget.src = PARTITION_DEFAULT_VIDEO;
-              }
-            }}
-          />
-        ) : (
-          <img
-            className="partitionFeedVideo"
-            src={pageData.partitionPhotoUrl}
-            alt={pageData.partitionName}
-            onError={(event) => {
-              if (!event.currentTarget.src.endsWith(PARTITION_DEFAULT_PHOTO)) {
-                event.currentTarget.src = PARTITION_DEFAULT_PHOTO;
-              }
-            }}
-          />
-        )}
+        <PartitionModelView
+          className="partitionFeedVideo"
+          partitionModelUrl={pageData.partitionModelUrl}
+          partitionYawDeg={pageData.partitionYawDeg}
+          partitionPitchDeg={pageData.partitionPitchDeg}
+        />
 
         <div className="partitionFeedBottom">
           <div className="partitionActionColumn">
@@ -181,6 +170,9 @@ export const PartitionFeedPage: FC = () => {
           <div className={`partitionFeedOverlay ${isDescriptionOpen ? "partitionFeedOverlayOpen" : ""}`}>
             {error && <p className="partitionFeedError">{error}</p>}
             <h2 className="partitionFeedName">{pageData.partitionName}</h2>
+            <p className="partitionFeedError">
+              Поворот {pageData.partitionYawDeg}°, наклон {pageData.partitionPitchDeg}°
+            </p>
             {pageData.partitionDescription && (
               <>
                 <p className={`partitionDescriptionText ${isDescriptionOpen ? "partitionDescriptionTextOpen" : ""}`}>

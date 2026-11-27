@@ -49,11 +49,11 @@ export const getPartitionDraft = createAsyncThunk<PartitionSystem | null, void>(
   },
 );
 
-// Шаг 1 — черновик: POST /api/partitions/draft (multipart: название, фото, видео)
+// Шаг 1 — черновик: POST /api/partitions/draft (multipart: название, фото, 3D-модель)
 interface PartitionDraftArgs {
   partitionName: string;
   partitionPhoto: File;
-  partitionVideo: File;
+  partitionModel: File;
 }
 
 export const createPartitionDraft = createAsyncThunk<
@@ -65,7 +65,7 @@ export const createPartitionDraft = createAsyncThunk<
     const response = await api.partitions.createPartitionDraft(partitionDraftArgs);
     return withPartitionMinioProxy(response.data);
   } catch {
-    return rejectWithValue("Не удалось создать черновик: проверьте фото (jpg, png, webp) и видео (mp4, webm, mov)");
+    return rejectWithValue("Не удалось создать черновик: проверьте фото (jpg, png, webp) и модель (glb, gltf)");
   }
 });
 

@@ -48,6 +48,12 @@ export interface PartitionSystemResponseDto {
   partitionPhotoUrl: string | null;
   /** Подписанная ссылка MinIO на видео (7 дней) */
   partitionVideoUrl: string | null;
+  /** Подписанная ссылка MinIO на 3D-модель; null, если модель не загружали */
+  partitionModelUrl: string | null;
+  /** Поворот модели вокруг вертикали, градусы */
+  partitionYawDeg: number;
+  /** Наклон модели, градусы */
+  partitionPitchDeg: number;
   /** @example 3 */
   partitionLikesCount: number;
   /**
@@ -505,10 +511,10 @@ export class Api<
          */
         partitionPhoto: File;
         /**
-         * Видео конструкции
+         * 3D-модель конструкции, glb или gltf
          * @format binary
          */
-        partitionVideo: File;
+        partitionModel: File;
       },
       params: RequestParams = {},
     ) =>

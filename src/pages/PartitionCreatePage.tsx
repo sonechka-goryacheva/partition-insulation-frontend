@@ -17,11 +17,12 @@ import {
   usePartitionCreateLoading,
   usePartitionDraft,
 } from "../slices/partitionCreateSlice";
-import { PARTITION_DEFAULT_PHOTO, PARTITION_DEFAULT_VIDEO } from "../modules/partitionDefaults";
+import { PartitionModelView } from "../components/PartitionModelView";
+import { PARTITION_DEFAULT_PHOTO } from "../modules/partitionDefaults";
 
 // Страница «Добавить конструкцию» — как в ЛР-2 (views/partition-create.hbs):
-// черновика нет — выбор фото и видео, название и «Далее» (POST /api/partitions/draft);
-// черновик есть — его название, фото и видео, описание, технические параметры
+// черновика нет — выбор фото и 3D-модели, название и «Далее» (POST /api/partitions/draft);
+// черновик есть — его название, фото и модель, описание, технические параметры
 // и «Опубликовать» (PUT /api/partitions/draft/publish)
 export const PartitionCreatePage: FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -34,7 +35,7 @@ export const PartitionCreatePage: FC = () => {
 
   const [partitionName, setPartitionName] = useState("");
   const [partitionPhoto, setPartitionPhoto] = useState<File | null>(null);
-  const [partitionVideo, setPartitionVideo] = useState<File | null>(null);
+  const [partitionModel, setPartitionModel] = useState<File | null>(null);
   const [formData, setFormData] = useState({
     partitionDescription: "",
     partitionThicknessMm: "",
@@ -52,13 +53,9 @@ export const PartitionCreatePage: FC = () => {
 
   // превью выбранных файлов (временные ссылки на файлы в браузере, освобождаются при замене)
   const photoPreviewUrl = useMemo(() => (partitionPhoto ? URL.createObjectURL(partitionPhoto) : null), [partitionPhoto]);
-  const videoPreviewUrl = useMemo(() => (partitionVideo ? URL.createObjectURL(partitionVideo) : null), [partitionVideo]);
   useEffect(() => () => {
     if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
   }, [photoPreviewUrl]);
-  useEffect(() => () => {
-    if (videoPreviewUrl) URL.revokeObjectURL(videoPreviewUrl);
-  }, [videoPreviewUrl]);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [event.target.name]: event.target.value });
@@ -72,13 +69,13 @@ export const PartitionCreatePage: FC = () => {
       ? "Название конструкции: от 1 до 100 символов"
       : !partitionPhoto
         ? "Выберите фото перегородки"
-        : !partitionVideo
-          ? "Выберите видео перегородки"
+        : !partitionModel
+          ? "Выберите 3D-модель перегородки (glb или gltf)"
           : null;
     setValidationError(message);
-    if (message || !partitionPhoto || !partitionVideo) return;
+    if (message || !partitionPhoto || !partitionModel) return;
     try {
-      await dispatch(createPartitionDraft({ partitionName: name, partitionPhoto, partitionVideo })).unwrap();
+      await dispatch(createPartitionDraft({ partitionName: name, partitionPhoto, partitionModel })).unwrap();
     } catch {
       // текст ошибки уже в Redux (partitionCreate.error)
     }
@@ -158,22 +155,13 @@ export const PartitionCreatePage: FC = () => {
                 <span className="partitionUploadCaption">Фото перегородки</span>
               </div>
               <div className="partitionUploadCell">
-                <video
+                <PartitionModelView
                   className="partitionUploadMedia"
-                  src={partitionDraft.partitionVideoUrl || PARTITION_DEFAULT_VIDEO}
-                  poster={partitionDraft.partitionPhotoUrl || PARTITION_DEFAULT_PHOTO}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="auto"
-                  onError={(event) => {
-                    if (!event.currentTarget.src.endsWith(PARTITION_DEFAULT_VIDEO)) {
-                      event.currentTarget.src = PARTITION_DEFAULT_VIDEO;
-                    }
-                  }}
+                  partitionModelUrl={partitionDraft.partitionModelUrl}
+                  partitionYawDeg={partitionDraft.partitionYawDeg}
+                  partitionPitchDeg={partitionDraft.partitionPitchDeg}
                 />
-                <span className="partitionUploadCaption">Видео перегородки</span>
+                <span className="partitionUploadCaption">Модель перегородки</span>
               </div>
             </div>
 
@@ -270,25 +258,21 @@ export const PartitionCreatePage: FC = () => {
 
               <div className="partitionUploadBlock">
                 <div className="partitionUploadCell">
-                  <video
+                  <PartitionModelView
                     className="partitionUploadMedia"
-                    src={videoPreviewUrl ?? PARTITION_DEFAULT_VIDEO}
-                    poster={videoPreviewUrl ? undefined : PARTITION_DEFAULT_PHOTO}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    preload="auto"
+                    partitionModelUrl={null}
+                    partitionYawDeg={0}
+                    partitionPitchDeg={0}
                   />
-                  <span className="partitionUploadCaption">Видео перегородки</span>
+                  <span className="partitionUploadCaption">Модель перегородки</span>
                 </div>
                 <label className="partitionPickButton">
-                  <span>{partitionVideo?.name ?? "Выбрать видео"}</span>
+                  <span>{partitionModel?.name ?? "Выбрать модель"}</span>
                   <input
                     className="partitionPickInput"
                     type="file"
-                    accept="video/mp4,video/webm,video/quicktime"
-                    onChange={(event: ChangeEvent<HTMLInputElement>) => setPartitionVideo(event.target.files?.[0] ?? null)}
+                    accept=".glb,.gltf,model/gltf-binary,model/gltf+json"
+                    onChange={(event: ChangeEvent<HTMLInputElement>) => setPartitionModel(event.target.files?.[0] ?? null)}
                     disabled={loading}
                   />
                 </label>

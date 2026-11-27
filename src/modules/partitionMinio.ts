@@ -16,4 +16,5 @@ export const withPartitionMinioProxy = (partitionSystem: PartitionSystem): Parti
   ...partitionSystem,
   partitionPhotoUrl: toPartitionMinioProxyUrl(partitionSystem.partitionPhotoUrl),
   partitionVideoUrl: toPartitionMinioProxyUrl(partitionSystem.partitionVideoUrl),
+  partitionModelUrl: toPartitionMinioProxyUrl(partitionSystem.partitionModelUrl),
 });

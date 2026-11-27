@@ -18,6 +18,9 @@ export interface PartitionSystem {
   soundIndexRw: number | null;
   partitionPhotoUrl: string | null;
   partitionVideoUrl: string | null;
+  partitionModelUrl: string | null;
+  partitionYawDeg: number;
+  partitionPitchDeg: number;
   partitionLikesCount: number;
   partitionIsLiked: 0 | 1;
   partitionIsMine: 0 | 1;
