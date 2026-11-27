@@ -12,6 +12,7 @@ export const PARTITION_SYSTEMS_MOCK: PartitionSystem[] = [
     partitionName: "Базовая 1",
     partitionDescription:
       "Каркасная перегородка на одинарном металлическом каркасе с заполнением звукопоглощающим материалом. Применяется для межкомнатных перегородок в жилых и офисных помещениях.",
+    partitionAcousticSummary: "Single metal stud wall with mineral wool and two layers of gypsum board.",
     partitionThicknessMm: 125,
     soundIndexRw: 52,
     partitionPhotoUrl: partitionPublicUrl("partition-media/bazovaya-1.png"),
@@ -35,6 +36,7 @@ export const PARTITION_SYSTEMS_MOCK: PartitionSystem[] = [
     partitionName: "Стандарт М1",
     partitionDescription:
       "Каркасная перегородка с усиленной обшивкой из звукоизоляционных панелей. Обеспечивает повышенную защиту от воздушного шума между помещениями.",
+    partitionAcousticSummary: "Thicker metal stud wall with acoustic panels and dense mineral wool inside.",
     partitionThicknessMm: 150,
     soundIndexRw: 60,
     partitionPhotoUrl: partitionPublicUrl("partition-media/standart-m1.png"),
@@ -57,6 +59,7 @@ export const PARTITION_SYSTEMS_MOCK: PartitionSystem[] = [
     partitionName: "Газобетон D500",
     partitionDescription:
       "Перегородка из газобетонных блоков плотностью D500 толщиной 200 мм с двусторонней штукатуркой. Сочетает звукоизоляцию и высокий предел огнестойкости.",
+    partitionAcousticSummary: "Aerated concrete block wall, two hundred millimeters, plastered on both sides.",
     partitionThicknessMm: 200,
     soundIndexRw: 53,
     partitionPhotoUrl: null,
@@ -74,6 +77,7 @@ export const PARTITION_SYSTEMS_MOCK: PartitionSystem[] = [
     partitionName: "Профи М1",
     partitionDescription:
       "Перегородка на двойном разнесённом каркасе увеличенной толщины. Применяется в студиях звукозаписи и переговорных комнатах повышенной приватности.",
+    partitionAcousticSummary: "Double staggered metal stud partition for recording rooms and high privacy.",
     partitionThicknessMm: 250,
     soundIndexRw: 74,
     partitionPhotoUrl: partitionPublicUrl("partition-media/profi-m1.png"),

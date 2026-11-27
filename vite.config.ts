@@ -8,6 +8,10 @@ import { VitePWA } from 'vite-plugin-pwa'
 // vite.config.ts — ESM, __dirname нет: нужен для path.resolve, как в методичке
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
+// Тот же адрес, что partitionLanHost и PARTITION_LAN_HOST: подпись MinIO включает Host.
+const partitionLanHost = '192.168.1.125'
+const partitionGuestNative = process.env.VITE_PARTITION_GUEST_NATIVE === 'true'
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
@@ -52,7 +56,11 @@ export default defineConfig({
     }),
   ],
   // Репозиторий GitHub Pages: https://sonechka-goryacheva.github.io/partition-insulation-frontend/
-  base: "/partition-insulation-frontend/",
+  // Сборка Tauri идёт без префикса Pages: beforeBuildCommand выставляет VITE_PARTITION_GUEST_NATIVE.
+  base: partitionGuestNative ? './' : '/partition-insulation-frontend/',
+  optimizeDeps: {
+    exclude: ['@huggingface/transformers'],
+  },
   server: {
     watch: {
       // нужно для hot-reload при запуске в docker: Vite сам опрашивает файлы на изменения
@@ -76,8 +84,13 @@ export default defineConfig({
       // 2) хранилище S3 (MinIO): /partition-minio/<бакет>/<файл> → http://localhost:9000/<бакет>/<файл>
       '/partition-minio': {
         target: 'http://localhost:9000',
-        changeOrigin: true, // Host = localhost:9000, как в подписанной ссылке MinIO
-        rewrite: (path) => path.replace(/^\/partition-minio/, ''),
+        changeOrigin: true,
+        configure: (proxy) => {
+          proxy.on('proxyReq', (proxyReq) => {
+            proxyReq.setHeader('Host', `${partitionLanHost}:9000`)
+          })
+        },
+        rewrite: (requestPath) => requestPath.replace(/^\/partition-minio/, ''),
       },
     },
   },

@@ -38,6 +38,7 @@ export const PartitionCreatePage: FC = () => {
   const [partitionModel, setPartitionModel] = useState<File | null>(null);
   const [formData, setFormData] = useState({
     partitionDescription: "",
+    partitionAcousticSummary: "",
     partitionThicknessMm: "",
     soundIndexRw: "",
   });
@@ -85,10 +86,13 @@ export const PartitionCreatePage: FC = () => {
   const handlePublish = async (event: FormEvent) => {
     event.preventDefault();
     const partitionDescription = formData.partitionDescription.trim();
+    const partitionAcousticSummary = formData.partitionAcousticSummary.trim();
     const partitionThicknessMm = Number(formData.partitionThicknessMm);
     const soundIndexRw = Number(formData.soundIndexRw);
     const message = !partitionDescription || partitionDescription.length > 500
       ? "Описание: от 1 до 500 символов"
+      : partitionAcousticSummary.length < 50 || partitionAcousticSummary.length > 100 || !/^[\x20-\x7E]+$/.test(partitionAcousticSummary)
+        ? "Английское описание: 50–100 символов латиницы"
       : !Number.isInteger(partitionThicknessMm) || partitionThicknessMm < 1 || partitionThicknessMm > 1000
         ? "Толщина — целое число от 1 до 1000 мм"
         : formData.soundIndexRw === "" || !Number.isInteger(soundIndexRw) || soundIndexRw < 0 || soundIndexRw > 100
@@ -100,6 +104,7 @@ export const PartitionCreatePage: FC = () => {
       const publishedPartitionSystem = await dispatch(
         publishPartitionDraft({
           partitionDescription,
+          partitionAcousticSummary,
           partitionThicknessMm,
           soundIndexRw,
           // пустые характеристики не отправляем
@@ -173,6 +178,17 @@ export const PartitionCreatePage: FC = () => {
               value={formData.partitionDescription}
               onChange={handleChange}
               maxLength={500}
+              disabled={loading}
+            />
+
+            <p className="partitionFieldLabel">Описание на английском, для поиска по фото</p>
+            <Form.Control
+              as="textarea"
+              className="partitionField partitionFieldArea"
+              name="partitionAcousticSummary"
+              value={formData.partitionAcousticSummary}
+              onChange={handleChange}
+              maxLength={100}
               disabled={loading}
             />
 

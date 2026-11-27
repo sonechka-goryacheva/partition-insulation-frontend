@@ -4,6 +4,7 @@ import type { FC, ReactNode } from "react";
 import { useDispatch } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { PARTITION_LOGOUT_LABEL, ROUTES, ROUTE_LABELS } from "../Routes";
+import { partitionGuestNative } from "../modules/partitionGuestTarget";
 import type { AppDispatch } from "../store";
 import { logoutPartitionUser } from "../modules/partitionAuth";
 import {
@@ -71,8 +72,9 @@ export const PartitionTabBar: FC = () => {
           <rect x="3" y="4" width="18" height="16" rx="2" />
           <line x1="3" y1="12" x2="21" y2="12" />
         </svg>
-        <span>{ROUTE_LABELS.PARTITION_FEED}</span>
+        <span>{partitionGuestNative ? "Подробнее" : ROUTE_LABELS.PARTITION_FEED}</span>
       </button>
+      {!partitionGuestNative && (
       <button
         type="button"
         className={`partitionNavItem ${isCreate ? "partitionNavItemActive" : ""}`}
@@ -86,6 +88,7 @@ export const PartitionTabBar: FC = () => {
         </svg>
         <span>{ROUTE_LABELS.PARTITION_CREATE}</span>
       </button>
+      )}
       <button
         type="button"
         className={`partitionNavItem ${isTiles ? "partitionNavItemActive" : ""}`}
@@ -98,7 +101,7 @@ export const PartitionTabBar: FC = () => {
         </svg>
         <span>{ROUTE_LABELS.PARTITION_TILES}</span>
       </button>
-      {isAuthenticated ? (
+      {!partitionGuestNative && (isAuthenticated ? (
         <button type="button" className="partitionNavItem" onClick={handleLogout} disabled={logoutLoading}>
           <svg className="partitionNavIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
             <path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5" />
@@ -120,7 +123,7 @@ export const PartitionTabBar: FC = () => {
           </svg>
           <span>{ROUTE_LABELS.PARTITION_LOGIN}</span>
         </button>
-      )}
+      ))}
     </>
   );
 

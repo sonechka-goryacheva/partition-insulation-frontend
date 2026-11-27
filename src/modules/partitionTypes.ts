@@ -14,6 +14,7 @@ export interface PartitionSystem {
   partitionSystemId: number;
   partitionName: string;
   partitionDescription: string | null;
+  partitionAcousticSummary: string | null;
   partitionThicknessMm: number | null;
   soundIndexRw: number | null;
   partitionPhotoUrl: string | null;

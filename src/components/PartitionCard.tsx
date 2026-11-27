@@ -11,6 +11,7 @@ interface Props {
   partitionLikesCount: number;
   partitionIsLiked?: boolean; // пользователь поставил лайк — сердце закрашено
   onClick: () => void;
+  partitionSimilarity?: number | null;
   onDelete?: () => void; // есть только у своих конструкций после входа
   deleteDisabled?: boolean; // идёт запрос — кнопка недоступна
 }
@@ -25,6 +26,7 @@ export const PartitionCard: FC<Props> = ({
   partitionLikesCount,
   partitionIsLiked = false,
   onClick,
+  partitionSimilarity = null,
   onDelete,
   deleteDisabled = false,
 }) => {
@@ -68,6 +70,9 @@ export const PartitionCard: FC<Props> = ({
         <Card.Text className="partitionCardSpecs">
           {partitionThicknessMm} мм · Rw {soundIndexRw} дБ
         </Card.Text>
+        {partitionSimilarity !== null && (
+          <Card.Text className="partitionCardSpecs">Сходство {partitionSimilarity.toFixed(2)}</Card.Text>
+        )}
         <span className="partitionCardLikes">
           <svg className="partitionCardHeart" viewBox="0 0 24 24" fill={partitionIsLiked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
             <path d="M12 20s-7-4.6-7-9.3A4.2 4.2 0 0 1 12 8a4.2 4.2 0 0 1 7 2.7c0 4.7-7 9.3-7 9.3z" />

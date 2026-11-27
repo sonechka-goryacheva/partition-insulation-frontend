@@ -173,6 +173,9 @@ export const PartitionFeedPage: FC = () => {
             <p className="partitionFeedError">
               Поворот {pageData.partitionYawDeg}°, наклон {pageData.partitionPitchDeg}°
             </p>
+            {pageData.partitionAcousticSummary && (
+              <p className="partitionDescriptionText">{pageData.partitionAcousticSummary}</p>
+            )}
             {pageData.partitionDescription && (
               <>
                 <p className={`partitionDescriptionText ${isDescriptionOpen ? "partitionDescriptionTextOpen" : ""}`}>

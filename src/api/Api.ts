@@ -35,6 +35,11 @@ export interface PartitionSystemResponseDto {
    */
   partitionDescription: string | null;
   /**
+   * Краткое описание на английском, 50–100 символов; по нему ищут фото
+   * @example "Gypsum board partition on a metal stud, Rw 52 dB."
+   */
+  partitionAcousticSummary: string | null;
+  /**
    * Толщина, мм; null до публикации
    * @example 200
    */
@@ -114,6 +119,13 @@ export interface PublishPartitionSystemDto {
    * @example "Газобетонные блоки D600 с двусторонней штукатуркой"
    */
   partitionDescription: string;
+  /**
+   * Краткое описание на английском: 50–100 печатных ASCII-символов
+   * @minLength 50
+   * @maxLength 100
+   * @example "Gypsum board partition on a metal stud, Rw 52 dB, thickness 100 mm."
+   */
+  partitionAcousticSummary: string;
   /**
    * Толщина перегородки, мм
    * @min 1

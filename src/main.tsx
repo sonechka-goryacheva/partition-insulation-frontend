@@ -9,6 +9,7 @@ import '@fontsource/montserrat/700.css'
 import { registerSW } from 'virtual:pwa-register'
 import App from './App.tsx'
 import store from './store'
+import { partitionGuestNative } from './modules/partitionGuestTarget'
 
 // Provider содержит хранилище и передаёт его вглубь дерева компонентов
 createRoot(document.getElementById('root')!).render(
@@ -19,7 +20,8 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-// Service worker кеширует оболочку: после установки PWA каталог открывается без сети
-if ('serviceWorker' in navigator) {
+// Service worker кеширует оболочку: после установки PWA каталог открывается без сети.
+// В сборке Tauri своего origin нет, регистрация воркера там не нужна.
+if (!partitionGuestNative && 'serviceWorker' in navigator) {
   registerSW()
 }

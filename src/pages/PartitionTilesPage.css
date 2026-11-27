@@ -33,6 +33,33 @@
   }
 }
 
+.partitionImageSearch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.partitionImageSearchLabel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.partitionImageSearchReset {
+  border: 0.5px solid currentColor;
+  background: transparent;
+  color: inherit;
+  padding: 4px 12px;
+}
+
+.partitionImageSearchStatus {
+  opacity: 0.8;
+}
+
 .partitionEmptyMessage {
   grid-column: 1 / -1;
   margin: 0;
