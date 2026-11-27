@@ -3,7 +3,8 @@ import type { PayloadAction } from "@reduxjs/toolkit";
 import { useSelector } from "react-redux";
 import type { RootState } from "../store";
 import { api } from "../api";
-import type { PartitionSystem } from "../modules/partitionTypes";
+import { PARTITION_PAGE_LIMIT } from "../modules/partitionTypes";
+import type { PartitionSystem, PartitionSystemPage } from "../modules/partitionTypes";
 import { withPartitionMinioProxy } from "../modules/partitionMinio";
 import {
   PARTITION_RW_MAX,
@@ -19,6 +20,8 @@ interface PartitionSystemsState {
   partitionFeedItem: PartitionSystem | null;
   rwFrom: number;
   rwTo: number;
+  currentPage: number;
+  totalPages: number;
   loading: boolean;
   error: string | null;
 }
@@ -34,13 +37,15 @@ const initialState: PartitionSystemsState = {
   partitionFeedItem: null,
   rwFrom: PARTITION_RW_MIN,
   rwTo: PARTITION_RW_MAX,
+  currentPage: 1,
+  totalPages: 1,
   loading: false,
   error: null,
 };
 
-// Плитка: GET /api/partitions?rwFrom&rwTo — фильтр берётся из Redux через getState
+// Плитка: GET /api/partitions?rwFrom&rwTo&page&limit — фильтр и страница из Redux
 export const getPartitionSystemsList = createAsyncThunk<
-  PartitionSystem[],
+  PartitionSystemPage,
   void,
   { state: RootState; rejectValue: PartitionRequestError }
 >("partitionSystems/getPartitionSystemsList", async (_, { getState, rejectWithValue }) => {
@@ -49,8 +54,13 @@ export const getPartitionSystemsList = createAsyncThunk<
     const response = await api.partitions.getPartitionSystems({
       rwFrom: partitionData.rwFrom,
       rwTo: partitionData.rwTo,
+      page: partitionData.currentPage,
+      limit: PARTITION_PAGE_LIMIT,
     });
-    return response.data.map(withPartitionMinioProxy);
+    return {
+      ...response.data,
+      data: response.data.data.map(withPartitionMinioProxy),
+    };
   } catch {
     return rejectWithValue({
       message: "Веб-сервис недоступен: не удалось загрузить конструкции",
@@ -129,9 +139,13 @@ const partitionSystemsSlice = createSlice({
     setPartitionRwTo(state, { payload }: PayloadAction<number>) {
       state.rwTo = payload; // слайдер «Индекс Rw не выше»
     },
+    setPartitionPage(state, { payload }: PayloadAction<number>) {
+      state.currentPage = payload;
+    },
     resetPartitionFilter(state) {
       state.rwFrom = PARTITION_RW_MIN; // сброс фильтра (понадобится при выходе)
       state.rwTo = PARTITION_RW_MAX;
+      state.currentPage = 1;
     },
   },
   // жизненный цикл thunk: pending — запрос начат, fulfilled — успех, rejected — ошибка
@@ -143,13 +157,18 @@ const partitionSystemsSlice = createSlice({
       })
       .addCase(getPartitionSystemsList.fulfilled, (state, action) => {
         state.loading = false;
-        state.partitionSystems = action.payload;
+        state.partitionSystems = action.payload.data;
+        state.currentPage = action.payload.page;
+        state.totalPages = Math.ceil((action.payload.total || 0) / PARTITION_PAGE_LIMIT);
       })
       .addCase(getPartitionSystemsList.rejected, (state, action) => {
         state.loading = false;
         if (action.payload?.useMock ?? true) {
-          // гость, веб-сервис недоступен — mock-коллекция с тем же фильтром
-          state.partitionSystems = getPartitionSystemsMock(state.rwFrom, state.rwTo);
+          // гость, веб-сервис недоступен — mock-коллекция с тем же фильтром и страницей
+          const filtered = getPartitionSystemsMock(state.rwFrom, state.rwTo);
+          const start = (state.currentPage - 1) * PARTITION_PAGE_LIMIT;
+          state.partitionSystems = filtered.slice(start, start + PARTITION_PAGE_LIMIT);
+          state.totalPages = Math.ceil(filtered.length / PARTITION_PAGE_LIMIT);
         } else {
           // пользователь — mock не показываем, только сообщение об ошибке
           state.partitionSystems = [];
@@ -228,6 +247,12 @@ export const usePartitionRwFrom = () =>
 export const usePartitionRwTo = () =>
   useSelector((state: RootState) => state.partitionData.rwTo);
 
+export const usePartitionPage = () =>
+  useSelector((state: RootState) => state.partitionData.currentPage);
+
+export const usePartitionTotalPages = () =>
+  useSelector((state: RootState) => state.partitionData.totalPages);
+
 export const usePartitionLoading = () =>
   useSelector((state: RootState) => state.partitionData.loading);
 
@@ -238,6 +263,7 @@ export const usePartitionError = () =>
 export const {
   setPartitionRwFrom: setPartitionRwFromAction,
   setPartitionRwTo: setPartitionRwToAction,
+  setPartitionPage: setPartitionPageAction,
   resetPartitionFilter: resetPartitionFilterAction,
 } = partitionSystemsSlice.actions;
 

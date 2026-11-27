@@ -1,0 +1,9 @@
+.partitionPaginationWrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.partitionPagination {
+  margin-bottom: 24px;
+}

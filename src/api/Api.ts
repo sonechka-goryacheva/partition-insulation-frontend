@@ -64,6 +64,17 @@ export interface PartitionSystemResponseDto {
   partitionAttributes: PartitionSystemAttributeDto[];
 }
 
+export interface PartitionSystemPageDto {
+  /** Сколько конструкций подходит под фильтр */
+  total: number;
+  /** Номер страницы, с 1 */
+  page: number;
+  /** Сколько конструкций на странице */
+  limit: number;
+  /** Конструкции этой страницы */
+  data: PartitionSystemResponseDto[];
+}
+
 export interface PartitionAttributeResponseDto {
   /** @example 1 */
   partitionAttributeId: number;
@@ -355,7 +366,7 @@ export class Api<
      *
      * @tags partitions
      * @name GetPartitionSystems
-     * @summary Список опубликованных конструкций с фильтром по Rw (доступно гостю)
+     * @summary Страница опубликованных конструкций с фильтром по Rw (доступно гостю)
      * @request GET:/api/partitions
      */
     getPartitionSystems: (
@@ -374,10 +385,23 @@ export class Api<
          * @example 60
          */
         rwTo?: number;
+        /**
+         * Номер страницы, с 1
+         * @min 1
+         * @example 1
+         */
+        page?: number;
+        /**
+         * Сколько конструкций на странице
+         * @min 1
+         * @max 100
+         * @example 10
+         */
+        limit?: number;
       },
       params: RequestParams = {},
     ) =>
-      this.request<PartitionSystemResponseDto[], void>({
+      this.request<PartitionSystemPageDto, void>({
         path: `/api/partitions`,
         method: "GET",
         query: query,

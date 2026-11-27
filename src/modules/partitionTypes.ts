@@ -23,3 +23,13 @@ export interface PartitionSystem {
   partitionIsMine: 0 | 1;
   partitionAttributes: PartitionSystemAttribute[];
 }
+
+// Страница каталога: ответ GET /api/partitions?page&limit
+export interface PartitionSystemPage {
+  total: number;
+  page: number;
+  limit: number;
+  data: PartitionSystem[];
+}
+
+export const PARTITION_PAGE_LIMIT = 10;
